@@ -1,0 +1,9 @@
+import type { Href } from 'expo-router';
+
+/** Central route constants (cast once here so screens stay free of `as Href`). */
+export const HOME_HREF = '/home' as Href;
+export const SCHEDULE_HREF = '/schedule' as Href;
+export const MEETUP_HREF = '/meetup' as Href;
+export const CHAT_HREF = '/chat' as Href;
+export const ME_HREF = '/me' as Href;
+export const FINDING_GROUP_HREF = '/finding-group' as Href;

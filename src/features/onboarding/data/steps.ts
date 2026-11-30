@@ -1,4 +1,4 @@
-import type { Href } from 'expo-router';
+import { HOME_HREF } from '@/constants/routes';
 
 /**
  * Single source of truth for the onboarding flow order.
@@ -15,5 +15,5 @@ export const ONBOARDING_STEPS = [
 
 export type OnboardingStepKey = (typeof ONBOARDING_STEPS)[number]['key'];
 
-/** Where the last onboarding step leads (the matching flow, built next). */
-export const AFTER_ONBOARDING_HREF = '/finding-group' as Href;
+/** Where the last onboarding step leads: the dashboard (finding a group starts from there). */
+export const AFTER_ONBOARDING_HREF = HOME_HREF;

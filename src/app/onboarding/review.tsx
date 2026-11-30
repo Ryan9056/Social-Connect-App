@@ -14,7 +14,7 @@ export default function ReviewStep() {
       stepKey="review"
       title={`Looks good, ${firstName}!`}
       subtitle="We'll match you into a group of about five students."
-      continueLabel="Find my group"
+      continueLabel="Go to my dashboard"
       footnote={
         <AppText variant="caption" color={Brand.textMuted}>
           Your answers are only used for matching. You can edit or delete them any time from your profile.

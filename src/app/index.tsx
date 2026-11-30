@@ -5,6 +5,7 @@ import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Brand } from '@/constants/brand';
+import { HOME_HREF } from '@/constants/routes';
 import { useAuth } from '@/providers/AuthProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 
@@ -12,7 +13,7 @@ import { useProfile } from '@/providers/ProfileProvider';
  * App entry and the single place that decides where to send the user:
  *  - not logged in                         -> login
  *  - logged in, profile fields missing     -> profile page (fix what's missing)
- *  - logged in, everything saved           -> find a group
+ *  - logged in, everything saved           -> dashboard (home tab)
  * It runs on every app start and every login, so the database is checked each time.
  */
 export default function Index() {
@@ -38,7 +39,7 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={(isComplete ? '/finding-group' : '/onboarding/profile') as Href} />;
+  return <Redirect href={isComplete ? HOME_HREF : ('/onboarding/profile' as Href)} />;
 }
 
 const styles = StyleSheet.create({

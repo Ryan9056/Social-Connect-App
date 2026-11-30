@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { Brand, Layout } from '@/constants/brand';
 
@@ -10,16 +10,18 @@ export type ScreenProps = {
   scroll?: boolean;
   /** Vertically center content (e.g. login). */
   centered?: boolean;
+  /** Safe-area edges to pad. Tab screens pass ['top'] because the tab bar covers the bottom. */
+  edges?: readonly Edge[];
 };
 
 /** Base page: cream background, safe areas, keyboard handling, centered max-width column. */
-export function Screen({ children, scroll = true, centered = false }: ScreenProps) {
+export function Screen({ children, scroll = true, centered = false, edges }: ScreenProps) {
   const content = (
     <View style={[styles.column, centered && styles.centered]}>{children}</View>
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={edges}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

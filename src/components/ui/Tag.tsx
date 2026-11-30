@@ -3,11 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Brand, Radius } from '@/constants/brand';
 
-/** Small read-only pill (e.g. interests on the summary card). */
-export function Tag({ label }: { label: string }) {
+/** Small read-only pill. `tone="dark"` is for use on black cards. */
+export function Tag({ label, tone = 'soft' }: { label: string; tone?: 'soft' | 'dark' }) {
+  const dark = tone === 'dark';
   return (
-    <View style={styles.tag}>
-      <AppText variant="caption" color={Brand.red} style={styles.text}>
+    <View style={[styles.tag, dark && styles.dark]}>
+      <AppText variant="caption" color={dark ? Brand.textOnRed : Brand.red} style={styles.text}>
         {label}
       </AppText>
     </View>
@@ -21,5 +22,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: Brand.redSoft,
   },
+  dark: { backgroundColor: 'rgba(255,255,255,0.14)' },
   text: { fontWeight: '700' },
 });

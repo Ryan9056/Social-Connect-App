@@ -1,4 +1,4 @@
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { FormMessage } from '@/components/ui/FormMessage';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
+import { HOME_HREF } from '@/constants/routes';
 import { OnboardingScreen } from '@/features/onboarding/components/OnboardingScreen';
 import {
   GENDER_OPTIONS,
@@ -58,8 +59,10 @@ export default function ProfileStep() {
 
     // First time through: keep going with the rest of setup.
     // Returning user who just filled in missing details: straight to find a group.
+    // First time through: keep going with the rest of setup.
+    // Returning user who just filled in missing details: straight to the dashboard.
     if (wasNewAccount) goNext();
-    else router.replace('/finding-group' as Href);
+    else router.replace(HOME_HREF);
   };
 
   return (

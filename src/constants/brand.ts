@@ -20,6 +20,9 @@ export const Brand = {
   text: '#1B1612',
   textMuted: '#6B655C',
   textOnRed: '#FFFFFF',
+
+  success: '#2F8A4A',
+  tabBar: '#F6F3EC',
 } as const;
 
 export const Radius = {

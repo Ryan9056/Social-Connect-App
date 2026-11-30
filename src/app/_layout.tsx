@@ -33,6 +33,7 @@ function Navigation() {
         </Stack.Protected>
 
         <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen name="onboarding" />
           <Stack.Screen name="finding-group" />
         </Stack.Protected>
