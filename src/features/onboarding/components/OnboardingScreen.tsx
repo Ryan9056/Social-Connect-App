@@ -20,6 +20,8 @@ export type OnboardingScreenProps = {
   onContinue?: () => void;
   /** Wire to validation later (e.g. "pick at least 3"). */
   continueDisabled?: boolean;
+  /** Shows a spinner on Continue while something is being saved. */
+  continueLoading?: boolean;
   /** Content shown under the Continue button (fine print etc.). */
   footnote?: ReactNode;
 };
@@ -33,14 +35,15 @@ export function OnboardingScreen({
   continueLabel = 'Continue',
   onContinue,
   continueDisabled,
+  continueLoading,
   footnote,
 }: OnboardingScreenProps) {
-  const { step, total, goNext, goBack } = useOnboardingStep(stepKey);
+  const { step, total, goNext, goBack, canGoBack } = useOnboardingStep(stepKey);
 
   return (
     <Screen>
       <View style={styles.header}>
-        <BackButton onPress={goBack} />
+        {canGoBack ? <BackButton onPress={goBack} /> : null}
         <ProgressBar step={step} total={total} />
       </View>
 
@@ -56,7 +59,12 @@ export function OnboardingScreen({
       <View style={styles.body}>{children}</View>
 
       <View style={styles.footer}>
-        <Button label={continueLabel} onPress={onContinue ?? goNext} disabled={continueDisabled} />
+        <Button
+          label={continueLabel}
+          onPress={onContinue ?? goNext}
+          disabled={continueDisabled}
+          loading={continueLoading}
+        />
         {footnote}
       </View>
     </Screen>

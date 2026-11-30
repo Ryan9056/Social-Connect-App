@@ -1,22 +1,57 @@
 import type { SegmentOption } from '@/components/ui/SegmentedControl';
 import type { SelectOption } from '@/components/ui/SelectField';
 
-export const MAJOR_OPTIONS: readonly SelectOption[] = [
-  { id: 'undecided', label: 'Undecided' },
-  { id: 'computer-science', label: 'Computer Science' },
-  { id: 'cybersecurity', label: 'Cybersecurity' },
-  { id: 'information-technology', label: 'Information Technology' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'business-administration', label: 'Business Administration' },
-  { id: 'architecture-design', label: 'Architecture & Design' },
-  { id: 'biology', label: 'Biology' },
-  { id: 'health-sciences', label: 'Health Sciences' },
-  { id: 'education', label: 'Education' },
-  { id: 'humanities', label: 'Humanities' },
+/**
+ * Options whose stored value is the same text the user sees (id === label).
+ * That text is what gets saved in Supabase, so the database stays readable.
+ */
+const plain = (labels: readonly string[]): readonly SelectOption[] =>
+  labels.map((label) => ({ id: label, label }));
+
+/** Add or reorder majors here. */
+export const MAJOR_OPTIONS = plain([
+  'Undecided',
+  'Computer Science',
+  'Cybersecurity',
+  'Information Technology',
+  'Engineering',
+  'Business Administration',
+  'Architecture & Design',
+  'Biology',
+  'Health Sciences',
+  'Education',
+  'Humanities',
+]);
+
+/** Add more languages here. */
+export const LANGUAGE_OPTIONS = plain([
+  'English',
+  'Spanish',
+  'Chinese',
+  'Hindi',
+  'Arabic',
+  'French',
+  'Portuguese',
+  'Russian',
+  'Korean',
+  'Vietnamese',
+  'German',
+  'Japanese',
+  'Other',
+]);
+
+/** '' means nothing picked yet. */
+export type GenderValue = '' | 'Male' | 'Female' | 'Other';
+
+export const GENDER_OPTIONS: readonly SegmentOption<GenderValue>[] = [
+  { value: 'Male', label: 'Male' },
+  { value: 'Female', label: 'Female' },
+  { value: 'Other', label: 'Other' },
 ];
 
 export type Housing = 'on-campus' | 'commuter';
 
+/** Not saved anywhere yet; the choice is UI-only for now. */
 export const HOUSING_OPTIONS: readonly SegmentOption<Housing>[] = [
   { value: 'on-campus', label: 'On campus' },
   { value: 'commuter', label: 'Commuter' },

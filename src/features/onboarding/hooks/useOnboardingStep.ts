@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 
 import {
-    AFTER_ONBOARDING_HREF,
-    ONBOARDING_STEPS,
-    type OnboardingStepKey,
+  AFTER_ONBOARDING_HREF,
+  ONBOARDING_STEPS,
+  type OnboardingStepKey,
 } from '@/features/onboarding/data/steps';
 
 /**
@@ -20,5 +20,7 @@ export function useOnboardingStep(key: OnboardingStepKey) {
     total: ONBOARDING_STEPS.length,
     goNext: () => router.push(next ? next.href : AFTER_ONBOARDING_HREF),
     goBack: () => router.back(),
+    /** False on the first screen after login, where there is nothing to go back to. */
+    canGoBack: router.canGoBack(),
   };
 }

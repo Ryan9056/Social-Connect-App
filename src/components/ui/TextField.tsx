@@ -5,9 +5,11 @@ import { Brand, Radius } from '@/constants/brand';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label: string;
+  /** Shows a red message under the field and a red border. */
+  error?: string;
 };
 
-export function TextField({ label, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, ...inputProps }: TextFieldProps) {
   return (
     <View style={styles.wrapper}>
       <AppText variant="label" color={Brand.textMuted}>
@@ -16,9 +18,14 @@ export function TextField({ label, ...inputProps }: TextFieldProps) {
       <TextInput
         placeholderTextColor="#A8A196"
         accessibilityLabel={label}
-        style={styles.input}
+        style={[styles.input, error ? styles.inputError : null]}
         {...inputProps}
       />
+      {error ? (
+        <AppText variant="caption" color={Brand.red}>
+          {error}
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -35,4 +42,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Brand.text,
   },
+  inputError: { borderColor: Brand.red },
 });

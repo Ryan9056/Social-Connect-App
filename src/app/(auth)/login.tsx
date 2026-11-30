@@ -1,19 +1,46 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter, type Href } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { Logo } from '@/components/ui/Logo';
 import { TextField } from '@/components/ui/TextField';
 import { Brand } from '@/constants/brand';
-import { ONBOARDING_STEPS } from '@/features/onboarding/data/steps';
+import { validateEmail } from '@/features/auth/validation';
+import { useAuth } from '@/providers/AuthProvider';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { session, signIn } = useAuth();
 
-  // TODO(functionality): Log in -> supabase.auth.signInWithPassword; Create account -> signUp.
-  const goToOnboarding = () => router.push(ONBOARDING_STEPS[0].href);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [emailError, setEmailError] = useState<string>();
+  const [formError, setFormError] = useState<string>();
+  const [submitting, setSubmitting] = useState(false);
+
+  // Logged in: hand over to the index route, which checks the profile and routes onward.
+  if (session) return <Redirect href="/" />;
+
+  const handleLogin = async () => {
+    const invalid = validateEmail(email);
+    setEmailError(invalid);
+    setFormError(undefined);
+    if (invalid) return;
+    if (!password) {
+      setFormError('Enter your password.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await signIn(email, password);
+    setSubmitting(false);
+    if (!result.ok) setFormError(result.message);
+    // On success the session changes and the route guards take over.
+  };
 
   return (
     <Screen centered>
@@ -29,24 +56,34 @@ export default function LoginScreen() {
         <TextField
           label="UC email"
           placeholder="you@mail.uc.edu"
+          value={email}
+          onChangeText={setEmail}
+          error={emailError}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="email"
           textContentType="emailAddress"
         />
         <TextField
           label="Password"
           placeholder="Password"
+          value={password}
+          onChangeText={setPassword}
           secureTextEntry
           autoCapitalize="none"
           autoComplete="password"
           textContentType="password"
+          onSubmitEditing={handleLogin}
         />
-        <Button label="Log in" onPress={goToOnboarding} />
-        <Button label="Create account" variant="secondary" onPress={goToOnboarding} />
-        <AppText variant="caption" color={Brand.textMuted} align="center">
-          Preview build · any login works
-        </AppText>
+        {formError ? <FormMessage>{formError}</FormMessage> : null}
+        <Button label="Log in" onPress={handleLogin} loading={submitting} />
+        <Button
+          label="Create account"
+          variant="secondary"
+          onPress={() => router.push('/sign-up' as Href)}
+          disabled={submitting}
+        />
       </View>
     </Screen>
   );
