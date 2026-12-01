@@ -1,4 +1,5 @@
 import type { GroupRequest } from '@/features/groups/types';
+import type { Meetup } from '@/features/meetups/types';
 
 export type GroupMember = {
   id: string;
@@ -29,6 +30,8 @@ export type DashboardState = {
   group: GroupInfo | null;
   /** Group invitations waiting for this user's answer. */
   requests: GroupRequest[];
+  /** The group's current meetup (waiting for everyone, or confirmed). null when there isn't one. */
+  meetup: Meetup | null;
   /** Re-reads the group and requests now (call after accepting / declining). */
   refresh: () => void;
   /** Index into PROGRESS_STEPS (0 = Match). */

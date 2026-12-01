@@ -6,6 +6,8 @@ import { fetchCurrentGroup } from '@/features/dashboard/api';
 import type { DashboardState, GroupInfo } from '@/features/dashboard/types';
 import { fetchGroupRequests } from '@/features/groups/api';
 import type { GroupRequest } from '@/features/groups/types';
+import { fetchCurrentMeetup } from '@/features/meetups/api';
+import type { Meetup } from '@/features/meetups/types';
 import { INTEREST_OPTIONS } from '@/features/onboarding/data/interestOptions';
 import { useAuth } from '@/providers/AuthProvider';
 import { useOnboarding } from '@/providers/OnboardingProvider';
@@ -20,6 +22,7 @@ const POLL_MS = 8000;
  *  - interests: the saved interests (loaded at login, updated when edited)
  *  - group: the person's current group (forming or active)
  *  - requests: group invitations waiting for an answer
+ *  - progressStep: moves to Plan once every member of the active group has saved their availability
  * The group and requests are re-read when the tab is shown and every few seconds while it stays open.
  */
 export function useDashboardState(): DashboardState {
@@ -32,6 +35,7 @@ export function useDashboardState(): DashboardState {
   const [requests, setRequests] = useState<GroupRequest[]>([]);
   /** True once every member of the active group has picked their availability. */
   const [everyoneAdded, setEveryoneAdded] = useState(false);
+  const [meetup, setMeetup] = useState<Meetup | null>(null);
   const alive = useRef(true);
 
   const load = useCallback(async () => {
@@ -45,9 +49,13 @@ export function useDashboardState(): DashboardState {
     if (g.ok && g.data?.status === 'active') {
       const a = await fetchGroupAvailability(g.data.id);
       if (!alive.current) return;
-     if (a.ok) setEveryoneAdded(a.data.length > 0 && a.data.every((m) => m.added));
+      if (a.ok) setEveryoneAdded(a.data.length > 0 && a.data.every((m) => m.added));
+      const m = await fetchCurrentMeetup();
+      if (!alive.current) return;
+      if (m.ok) setMeetup(m.data);
     } else if (g.ok) {
       setEveryoneAdded(false);
+      setMeetup(null);
     }
   }, [userId]);
 
@@ -72,7 +80,10 @@ export function useDashboardState(): DashboardState {
     group,
     requests,
     refresh: load,
-    // 0 = Match, 1 = Availability (once matched), 2 = Plan (once everyone has added their availability).
-    progressStep: group?.status === 'active' ? (everyoneAdded ? 2 : 1) : 0,
+    meetup,
+    // 0 = Match, 1 = Availability (once matched), 2 = Plan (everyone added availability, or a meetup is suggested),
+    // 3 = Meet up (the meetup is confirmed).
+    progressStep:
+      group?.status === 'active' ? (meetup?.status === 'confirmed' ? 3 : everyoneAdded || meetup ? 2 : 1) : 0,
   };
 }

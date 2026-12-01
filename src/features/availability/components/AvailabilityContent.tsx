@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Brand, Radius } from '@/constants/brand';
-import { HOME_HREF } from '@/constants/routes';
+import { ACTIVITY_IDEAS_HREF, HOME_HREF } from '@/constants/routes';
 import { GroupOverlap } from '@/features/availability/components/GroupOverlap';
 import { MyTimes } from '@/features/availability/components/MyTimes';
 import { useAvailability } from '@/features/availability/hooks/useAvailability';
@@ -56,7 +56,7 @@ export function AvailabilityContent({ groupId }: { groupId: string }) {
 
       <View style={styles.buttons}>
         {/* Activity ideas isn't built yet, so this does nothing for now. */}
-        <Button label="See activity ideas" onPress={() => {}} />
+        <Button label="See activity ideas" onPress={() => router.push(ACTIVITY_IDEAS_HREF)} />
         <Button label="Back to dashboard" variant="secondary" onPress={() => router.navigate(HOME_HREF)} />
       </View>
     </View>
