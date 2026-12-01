@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
  * file works with the 1-7 averages (BigFive).
  */
 const toDb = (score: number) => Math.round(score * 2);
-const fromDb = (value: number) => value / 2;
+export const fromDb = (value: number) => value / 2;
 
 export async function fetchPersonality(userId: string): Promise<ApiResult<BigFive | null>> {
   try {
