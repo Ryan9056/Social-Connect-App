@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Tag } from '@/components/ui/Tag';
 import { Brand } from '@/constants/brand';
+import { memberProfileHref } from '@/constants/routes';
 import { SignalBars } from '@/features/matching/components/SignalBars';
 import { scoreColor } from '@/features/matching/scoreLevel';
 import type { SuggestedGroup } from '@/features/matching/types';
@@ -17,12 +19,19 @@ export function SuggestedGroupCard({
   rank,
   meId,
   onSelect,
+  selecting = false,
+  disabled = false,
 }: {
   group: SuggestedGroup;
   rank: number;
   meId: string | undefined;
   onSelect?: () => void;
+  /** This card's request is being sent. */
+  selecting?: boolean;
+  /** Another card's request is being sent. */
+  disabled?: boolean;
 }) {
+  const router = useRouter();
   const percent = Math.round(group.score * 100);
   const size = group.members.length;
   return (
@@ -42,14 +51,21 @@ export function SuggestedGroupCard({
 
       <View style={styles.members}>
         {group.members.map((m, i) => (
-          <View key={m.id} style={styles.member}>
+          <Pressable
+            key={m.id}
+            style={styles.member}
+            disabled={m.id === meId}
+            accessibilityRole="button"
+            accessibilityLabel={`View ${m.name}'s profile`}
+            onPress={() => router.push(memberProfileHref(m.id))}>
             <Avatar name={m.name} size={36} color={m.id === meId ? Brand.red : MEMBER_COLORS[i % MEMBER_COLORS.length]} />
             <AppText variant="caption" color={Brand.textMuted} numberOfLines={1} style={styles.memberName}>
               {m.id === meId ? 'You' : m.name}
             </AppText>
-          </View>
+          </Pressable>
         ))}
       </View>
+      <AppText variant="caption" color={Brand.textMuted}>Tap a person to view their profile.</AppText>
 
       <View style={styles.sharedBlock}>
         <AppText variant="label">Shared interests</AppText>
@@ -60,7 +76,7 @@ export function SuggestedGroupCard({
         </View>
       </View>
 
-      <Button label="Select group" onPress={onSelect} />
+      <Button label="Select group" onPress={onSelect} loading={selecting} disabled={disabled} />
     </Card>
   );
 }

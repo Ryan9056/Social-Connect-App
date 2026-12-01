@@ -38,6 +38,7 @@ function Navigation() {
           <Stack.Screen name="finding-group" />
           <Stack.Screen name="edit-interests" />
           <Stack.Screen name="edit-profile" />
+          <Stack.Screen name="member-profile" />
         </Stack.Protected>
       </Stack>
     </WebFrame>

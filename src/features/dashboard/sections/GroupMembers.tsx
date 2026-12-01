@@ -9,7 +9,7 @@ export function GroupMembers({ state }: SectionProps) {
   if (!state.group) return null;
   return (
     <View style={{ gap: 10 }}>
-      <SectionLabel title="Your group" />
+      <SectionLabel title={state.group.status === 'forming' ? 'Members' : 'Your group'} />
       <Card>
         {state.group.members.map((m) => <MemberRow key={m.id} member={m} />)}
       </Card>
