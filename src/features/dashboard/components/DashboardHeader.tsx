@@ -10,10 +10,10 @@ export function DashboardHeader({ firstName }: { firstName: string }) {
     <View style={styles.row}>
       <View style={styles.text}>
         <Logo width={44} />
-        <AppText variant="display" style={styles.title}>Hey, {firstName} 👋</AppText>
+        <AppText variant="display" style={styles.title}>{firstName ? `Hey, ${firstName} 👋` : 'Hey there 👋'}</AppText>
         <AppText color={Brand.textMuted}>Here's where things stand.</AppText>
       </View>
-      <Avatar name={firstName} size={42} />
+      <Avatar name={firstName || '?'} size={42} />
     </View>
   );
 }

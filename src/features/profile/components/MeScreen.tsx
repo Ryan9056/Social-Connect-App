@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { TabScreen } from '@/components/layout/TabScreen';
@@ -9,38 +10,58 @@ import { ListRow } from '@/components/ui/ListRow';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { Tag } from '@/components/ui/Tag';
 import { Brand } from '@/constants/brand';
-import { MOCK_PROFILE as p } from '@/features/profile/mock/mockProfile';
+import { EDIT_INTERESTS_HREF, EDIT_PROFILE_HREF } from '@/constants/routes';
+import { INTEREST_OPTIONS } from '@/features/onboarding/data/interestOptions';
 import { useAuth } from '@/providers/AuthProvider';
+import { useOnboarding } from '@/providers/OnboardingProvider';
+import { useProfile } from '@/providers/ProfileProvider';
 
-/** Mock profile screen. Swap MOCK_PROFILE for real saved values later. */
+/** Your profile, read from the database (profile fields via ProfileProvider, interests via OnboardingProvider). */
 export function MeScreen() {
-  const { signOut } = useAuth();
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+  const { saved } = useProfile();
+  const { interestIds } = useOnboarding();
+
+  const v = saved?.values;
+  const fullName = v ? `${v.firstName} ${v.lastName}`.trim() : '';
+  const interests = INTEREST_OPTIONS.filter((o) => interestIds.includes(o.id)).map((o) => o.label);
+
   return (
     <TabScreen>
       <View style={styles.hero}>
-        <Avatar name={`${p.firstName} ${p.lastName}`} size={84} />
-        <AppText variant="heading" style={styles.name}>{p.firstName} {p.lastName}</AppText>
-        <AppText color={Brand.textMuted}>@{p.username} · {p.major} · {p.housing}</AppText>
+        <Avatar name={fullName || '?'} size={84} />
+        <AppText variant="heading" style={styles.name}>{fullName}</AppText>
+        <AppText color={Brand.textMuted}>
+          {v?.username ? `@${v.username}` : ''}
+          {v?.username && v.major ? ' · ' : ''}
+          {v?.major ?? ''}
+        </AppText>
       </View>
 
       <View style={{ gap: 10 }}>
-        <SectionLabel title="Interests" />
-        <Card style={styles.tags}>{p.interests.map((t) => <Tag key={t} label={t} />)}</Card>
+        <SectionLabel title="Interests" actionLabel="Edit" onActionPress={() => router.push(EDIT_INTERESTS_HREF)} />
+        <Card style={styles.tags}>
+          {interests.length > 0 ? (
+            interests.map((t) => <Tag key={t} label={t} />)
+          ) : (
+            <AppText color={Brand.textMuted}>No interests yet. Tap Edit to add some.</AppText>
+          )}
+        </Card>
       </View>
 
       <View style={{ gap: 10 }}>
         <SectionLabel title="Account" />
         <Card style={styles.rows}>
-          <ListRow label="Email" value={p.email} />
-          <ListRow label="Phone" value={p.phone} />
-          <ListRow label="Language" value={p.language} />
-          <ListRow label="Gender" value={p.gender} />
-          <ListRow label="Major" value={p.major} last />
+          <ListRow label="Email" value={user?.email ?? ''} />
+          <ListRow label="Phone" value={v?.phone ?? ''} />
+          <ListRow label="Language" value={v?.language ?? ''} />
+          <ListRow label="Gender" value={v?.gender ?? ''} />
+          <ListRow label="Major" value={v?.major ?? ''} last />
         </Card>
       </View>
 
-      {/* TODO: Edit profile will reopen the profile form once editing is supported. */}
-      <Button label="Edit profile" variant="secondary" />
+      <Button label="Edit profile" variant="secondary" onPress={() => router.push(EDIT_PROFILE_HREF)} />
       <Button label="Log out" onPress={signOut} />
     </TabScreen>
   );

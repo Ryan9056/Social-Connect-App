@@ -12,7 +12,7 @@ const fail = (message: string): { ok: false; message: string } => ({ ok: false, 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Could not reach the server.');
 
 /** null = this person has no profile row yet (so no interests can exist). */
-async function getProfileId(userId: string): Promise<ApiResult<string | null>> {
+export async function getProfileId(userId: string): Promise<ApiResult<string | null>> {
   const { data, error } = await supabase
     .from('profile')
     .select('profile_id')
@@ -22,7 +22,7 @@ async function getProfileId(userId: string): Promise<ApiResult<string | null>> {
   return { ok: true, data: data ? (data.profile_id as string) : null };
 }
 
-async function getCatalog(): Promise<ApiResult<{ id: string; name: string }[]>> {
+export async function getCatalog(): Promise<ApiResult<{ id: string; name: string }[]>> {
   const { data, error } = await supabase.from('interest').select('interest_id, name');
   if (error) return fail(error.message);
   return { ok: true, data: (data ?? []).map((r) => ({ id: r.interest_id as string, name: r.name as string })) };

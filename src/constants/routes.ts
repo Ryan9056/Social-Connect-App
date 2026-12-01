@@ -7,3 +7,5 @@ export const MEETUP_HREF = '/meetup' as Href;
 export const CHAT_HREF = '/chat' as Href;
 export const ME_HREF = '/me' as Href;
 export const FINDING_GROUP_HREF = '/finding-group' as Href;
+export const EDIT_INTERESTS_HREF = '/edit-interests' as Href;
+export const EDIT_PROFILE_HREF = '/edit-profile' as Href;

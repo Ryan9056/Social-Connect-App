@@ -1,28 +1,45 @@
-import {
-    MOCK_FIRST_NAME,
-    MOCK_GROUP,
-    MOCK_HAS_GROUP,
-    MOCK_INTERESTS,
-} from '@/features/dashboard/mock/mockDashboard';
-import type { DashboardState } from '@/features/dashboard/types';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+import { fetchCurrentGroup } from '@/features/dashboard/api';
+import type { DashboardState, GroupInfo } from '@/features/dashboard/types';
 import { INTEREST_OPTIONS } from '@/features/onboarding/data/interestOptions';
+import { useAuth } from '@/providers/AuthProvider';
 import { useOnboarding } from '@/providers/OnboardingProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 
 /**
- * Single source of dashboard data. Today: real name + picked interests, mock group.
- * When the database is wired up, only this hook changes; sections keep reading DashboardState.
+ * Single source of dashboard data, all from the database:
+ *  - name: the saved profile
+ *  - interests: the saved interests (loaded at login, updated when edited)
+ *  - group: the person's current group, re-read every time a tab using this hook is shown
+ * Sections only ever read DashboardState, so new data is added here.
  */
 export function useDashboardState(): DashboardState {
+  const { user } = useAuth();
   const { saved } = useProfile();
-  const state = useOnboarding();
+  const { interestIds } = useOnboarding();
+  const userId = user?.id;
 
-  const picked = INTEREST_OPTIONS.filter((o) => state.interestIds.includes(o.id)).map((o) => o.label);
+  const [group, setGroup] = useState<GroupInfo | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return;
+      let cancelled = false;
+      fetchCurrentGroup(userId).then((result) => {
+        if (!cancelled && result.ok) setGroup(result.data);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [userId]),
+  );
 
   return {
-    firstName: saved?.values.firstName || state.profile.firstName || MOCK_FIRST_NAME,
-    interests: picked.length > 0 ? picked : MOCK_INTERESTS,
-    group: MOCK_HAS_GROUP ? MOCK_GROUP : null,
-    progressStep: MOCK_HAS_GROUP ? 1 : 0,
+    firstName: saved?.values.firstName ?? '',
+    interests: INTEREST_OPTIONS.filter((o) => interestIds.includes(o.id)).map((o) => o.label),
+    group,
+    progressStep: group ? 1 : 0,
   };
 }

@@ -11,11 +11,15 @@ export function MemberRow({ member }: { member: GroupMember }) {
       <Avatar name={member.name} size={40} color={member.color} />
       <View style={styles.middle}>
         <AppText variant="label">{member.name}</AppText>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${member.match}%` }]} />
-        </View>
+        {member.match !== undefined ? (
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${member.match}%` }]} />
+          </View>
+        ) : null}
       </View>
-      <AppText variant="label" color={Brand.red}>{member.match}%</AppText>
+      {member.match !== undefined ? (
+        <AppText variant="label" color={Brand.red}>{member.match}%</AppText>
+      ) : null}
     </View>
   );
 }

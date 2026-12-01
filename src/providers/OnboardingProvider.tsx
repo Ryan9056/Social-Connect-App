@@ -26,6 +26,7 @@ type OnboardingContextValue = OnboardingState & {
   setProfileField: (field: ProfileField, value: string) => void;
   setHousing: (v: Housing) => void;
   toggleInterest: (id: string) => void;
+  setInterestIds: (ids: string[]) => void;
   setAnswer: (questionId: string, value: number) => void;
   setPersonality: (scores: BigFive) => void;
 };
@@ -96,6 +97,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     (id: string) => setState((s) => ({ ...s, interestIds: toggle(s.interestIds, id) })),
     [],
   );
+  const setInterestIds = useCallback((ids: string[]) => setState((s) => ({ ...s, interestIds: ids })), []);
   const setAnswer = useCallback(
     (questionId: string, value: number) =>
       setState((s) => ({ ...s, answers: { ...s.answers, [questionId]: value } })),
@@ -108,8 +110,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ ...state, setProfileField, setHousing, toggleInterest, setAnswer, setPersonality }),
-    [state, setProfileField, setHousing, toggleInterest, setAnswer, setPersonality],
+    () => ({ ...state, setProfileField, setHousing, toggleInterest, setInterestIds, setAnswer, setPersonality }),
+    [state, setProfileField, setHousing, toggleInterest, setInterestIds, setAnswer, setPersonality],
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

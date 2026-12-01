@@ -15,14 +15,15 @@ export function GroupCard({ state }: SectionProps) {
         <AppText variant="caption" color="rgba(255,255,255,0.65)" style={styles.eyebrow}>YOUR GROUP</AppText>
         <AppText variant="heading" color="#FFFFFF" style={styles.title}>{group.name}</AppText>
       </View>
-      <View style={styles.tags}>
-        {group.tags.map((t) => <Tag key={t} label={t} tone="dark" />)}
-      </View>
+      {group.tags.length > 0 ? (
+        <View style={styles.tags}>
+          {group.tags.map((t) => <Tag key={t} label={t} tone="dark" />)}
+        </View>
+      ) : null}
       <AvatarStack members={group.members} />
       <View style={styles.stats}>
-        <Stat value={`${group.avgMatch}%`} label="Avg match" />
+        {group.avgMatch !== null ? <Stat value={`${group.avgMatch}%`} label="Match" /> : null}
         <Stat value={String(group.members.length)} label="Members" />
-        <Stat value={group.vibe} label="Vibe" />
       </View>
     </DarkCard>
   );
