@@ -39,6 +39,7 @@ function Navigation() {
           <Stack.Screen name="edit-interests" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="member-profile" />
+          <Stack.Screen name="chat-room" />
         </Stack.Protected>
       </Stack>
     </WebFrame>
