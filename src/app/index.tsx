@@ -13,12 +13,14 @@ import { useProfile } from '@/providers/ProfileProvider';
  * App entry and the single place that decides where to send the user:
  *  - not logged in                         -> login
  *  - logged in, profile fields missing     -> profile page (fix what's missing)
- *  - logged in, everything saved           -> dashboard (home tab)
+ *  - fewer than 3 interests saved          -> interests page
+ *  - no personality scores saved           -> quick questions page
+ *  - everything saved                      -> dashboard (home tab)
  * It runs on every app start and every login, so the database is checked each time.
  */
 export default function Index() {
   const { session, initializing, signOut } = useAuth();
-  const { status, isComplete, errorMessage, reload } = useProfile();
+  const { status, setupGap, errorMessage, reload } = useProfile();
 
   if (initializing) return <LoadingScreen />;
   if (!session) return <Redirect href={'/login' as Href} />;
@@ -39,7 +41,13 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={isComplete ? HOME_HREF : ('/onboarding/profile' as Href)} />;
+  // `?fix=1` tells the page it was opened because something is missing, not as part of first-time setup.
+  const target: Record<NonNullable<typeof setupGap>, Href> = {
+    profile: '/onboarding/profile' as Href,
+    interests: '/onboarding/interests?fix=1' as Href,
+    personality: '/onboarding/quick-questions?fix=1' as Href,
+  };
+  return <Redirect href={setupGap ? target[setupGap] : HOME_HREF} />;
 }
 
 const styles = StyleSheet.create({

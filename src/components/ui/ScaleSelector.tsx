@@ -56,10 +56,12 @@ export function ScaleSelector({
 
 const styles = StyleSheet.create({
   wrapper: { gap: 4 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   dot: {
-    width: 48,
-    height: 48,
+    // Shrinks on narrow phones so a 7-point scale always fits on one line.
+    flex: 1,
+    maxWidth: 48,
+    aspectRatio: 1,
     borderRadius: 24,
     backgroundColor: Brand.surface,
     borderWidth: 1,

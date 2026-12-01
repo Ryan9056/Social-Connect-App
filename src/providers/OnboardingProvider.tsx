@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { fetchSavedInterestIds } from '@/features/interests/api';
 import { HOUSING_OPTIONS, type Housing } from '@/features/onboarding/data/profileOptions';
+import { fetchPersonality } from '@/features/personality/api';
+import type { BigFive } from '@/features/personality/types';
 import { EMPTY_PROFILE, PROFILE_FIELDS, type ProfileField, type ProfileValues } from '@/features/profile/types';
 import { useAuth } from '@/providers/AuthProvider';
 import { useProfile } from '@/providers/ProfileProvider';
@@ -13,17 +16,18 @@ import { useProfile } from '@/providers/ProfileProvider';
 type OnboardingState = {
   profile: ProfileValues;
   housing: Housing; // UI-only for now
-  academicIds: string[];
-  interestIds: string[];
-  answers: Record<string, number>; // quick-question id -> 1..N
+  interestIds: string[]; // chip ids from every interest category
+  answers: Record<string, number>; // quick-question id -> 1..7
+  /** Calculated from the answers (or loaded from the database). null until known. */
+  personality: BigFive | null;
 };
 
 type OnboardingContextValue = OnboardingState & {
   setProfileField: (field: ProfileField, value: string) => void;
   setHousing: (v: Housing) => void;
-  toggleAcademic: (id: string) => void;
   toggleInterest: (id: string) => void;
   setAnswer: (questionId: string, value: number) => void;
+  setPersonality: (scores: BigFive) => void;
 };
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
@@ -34,9 +38,9 @@ const toggle = (list: string[], id: string) =>
 const initialState = (): OnboardingState => ({
   profile: { ...EMPTY_PROFILE, major: 'Undecided' },
   housing: HOUSING_OPTIONS[0].value,
-  academicIds: [],
   interestIds: [],
   answers: {},
+  personality: null,
 });
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
@@ -46,10 +50,12 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
   const [state, setState] = useState<OnboardingState>(initialState);
   const hydrated = useRef(false);
+  const extrasFor = useRef<string | null>(null);
 
   // New user (or signed out): start from a clean slate.
   useEffect(() => {
     hydrated.current = false;
+    extrasFor.current = null;
     setState(initialState());
   }, [userId]);
 
@@ -66,16 +72,26 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     });
   }, [saved]);
 
+  // Load previously saved interests and personality scores once, so returning users see them.
+  useEffect(() => {
+    if (!userId || !saved || extrasFor.current === userId) return;
+    extrasFor.current = userId;
+    Promise.all([fetchSavedInterestIds(userId), fetchPersonality(userId)]).then(([interests, personality]) => {
+      if (extrasFor.current !== userId) return; // a different user signed in meanwhile
+      setState((s) => ({
+        ...s,
+        interestIds: s.interestIds.length > 0 || !interests.ok ? s.interestIds : interests.data,
+        personality: s.personality ?? (personality.ok ? personality.data : null),
+      }));
+    });
+  }, [userId, saved]);
+
   const setProfileField = useCallback(
     (field: ProfileField, value: string) =>
       setState((s) => ({ ...s, profile: { ...s.profile, [field]: value } })),
     [],
   );
   const setHousing = useCallback((housing: Housing) => setState((s) => ({ ...s, housing })), []);
-  const toggleAcademic = useCallback(
-    (id: string) => setState((s) => ({ ...s, academicIds: toggle(s.academicIds, id) })),
-    [],
-  );
   const toggleInterest = useCallback(
     (id: string) => setState((s) => ({ ...s, interestIds: toggle(s.interestIds, id) })),
     [],
@@ -86,9 +102,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setPersonality = useCallback(
+    (personality: BigFive) => setState((s) => ({ ...s, personality })),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ ...state, setProfileField, setHousing, toggleAcademic, toggleInterest, setAnswer }),
-    [state, setProfileField, setHousing, toggleAcademic, toggleInterest, setAnswer],
+    () => ({ ...state, setProfileField, setHousing, toggleInterest, setAnswer, setPersonality }),
+    [state, setProfileField, setHousing, toggleInterest, setAnswer, setPersonality],
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

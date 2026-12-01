@@ -25,11 +25,20 @@ export function ProfileSummaryCard({ profile }: { profile: ProfileSummary }) {
       <AppText variant="caption" color={Brand.textMuted} style={styles.sectionLabel}>
         YOUR INTERESTS
       </AppText>
-      <View style={styles.tags}>
-        {profile.interests.map((interest) => (
-          <Tag key={interest} label={interest} />
-        ))}
-      </View>
+      {profile.interestGroups.length === 0 ? (
+        <AppText color={Brand.textMuted}>No interests picked yet.</AppText>
+      ) : (
+        profile.interestGroups.map((group) => (
+          <View key={group.title} style={styles.group}>
+            <AppText variant="caption" color={Brand.textMuted}>{group.title}</AppText>
+            <View style={styles.tags}>
+              {group.labels.map((label) => (
+                <Tag key={label} label={label} />
+              ))}
+            </View>
+          </View>
+        ))
+      )}
     </Card>
   );
 }
@@ -39,5 +48,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 16 },
   sectionLabel: { fontWeight: '700', letterSpacing: 0.6 },
+  group: { gap: 6 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

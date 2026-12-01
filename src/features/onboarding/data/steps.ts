@@ -7,7 +7,6 @@ import { HOME_HREF } from '@/constants/routes';
  */
 export const ONBOARDING_STEPS = [
   { key: 'profile', href: '/onboarding/profile' },
-  { key: 'academics', href: '/onboarding/academics' },
   { key: 'interests', href: '/onboarding/interests' },
   { key: 'quick-questions', href: '/onboarding/quick-questions' },
   { key: 'review', href: '/onboarding/review' },

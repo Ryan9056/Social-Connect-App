@@ -6,5 +6,6 @@ export type ProfileSummary = {
   name: string;
   major: string;
   housing: string;
-  interests: string[];
+  /** Picked interests, grouped by category title (empty groups are skipped). */
+  interestGroups: { title: string; labels: string[] }[];
 };
