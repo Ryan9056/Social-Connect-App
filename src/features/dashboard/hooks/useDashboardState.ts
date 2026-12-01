@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { fetchGroupAvailability } from '@/features/availability/api';
 import { fetchCurrentGroup } from '@/features/dashboard/api';
 import type { DashboardState, GroupInfo } from '@/features/dashboard/types';
 import { fetchGroupRequests } from '@/features/groups/api';
@@ -29,6 +30,8 @@ export function useDashboardState(): DashboardState {
 
   const [group, setGroup] = useState<GroupInfo | null>(null);
   const [requests, setRequests] = useState<GroupRequest[]>([]);
+  /** True once every member of the active group has picked their availability. */
+  const [everyoneAdded, setEveryoneAdded] = useState(false);
   const alive = useRef(true);
 
   const load = useCallback(async () => {
@@ -37,6 +40,15 @@ export function useDashboardState(): DashboardState {
     if (!alive.current) return;
     if (g.ok) setGroup(g.data);
     if (r.ok) setRequests(r.data);
+
+    // Availability only matters once the group is active; check whether everyone has added theirs.
+    if (g.ok && g.data?.status === 'active') {
+      const a = await fetchGroupAvailability(g.data.id);
+      if (!alive.current) return;
+     if (a.ok) setEveryoneAdded(a.data.length > 0 && a.data.every((m) => m.added));
+    } else if (g.ok) {
+      setEveryoneAdded(false);
+    }
   }, [userId]);
 
   useEffect(() => {
@@ -60,6 +72,7 @@ export function useDashboardState(): DashboardState {
     group,
     requests,
     refresh: load,
-    progressStep: group?.status === 'active' ? 1 : 0,
+    // 0 = Match, 1 = Availability (once matched), 2 = Plan (once everyone has added their availability).
+    progressStep: group?.status === 'active' ? (everyoneAdded ? 2 : 1) : 0,
   };
 }
