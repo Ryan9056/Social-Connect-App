@@ -39,15 +39,14 @@ The app talks to Supabase for sign in, profiles, groups, chat, availability and 
 | Variable | What it is |
 | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | Your project's URL, like `https://abcdefghijklmnop.supabase.co` |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Your project's public `anon` key |
+| `EXPO_PUBLIC_SUPABASE_KEY` | Your project's public `anon` key |
 
 **Where to find them**
 
 1. Sign in at [supabase.com/dashboard](https://supabase.com/dashboard) and open your project.
-2. Click **Project Settings** (the gear icon at the bottom of the left sidebar), then **API**.
-   * On newer projects this may be under **Project Settings → API Keys** and **Data API**.
-3. Copy the **Project URL**. This is `EXPO_PUBLIC_SUPABASE_URL`.
-4. Copy the **anon / public** key (called the *publishable* key on newer projects). This is `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+2. Click **Connect** at the top of the screen next to the project name.
+3. Click **Framework** and select **Expo React Native** as the framework.
+4. Copy the .env.local file contents Supabase displays.
 
 > Only use the **anon / public** key. Never put the `service_role` (secret) key in this app. It bypasses all security rules and would be shipped inside the app.
 
@@ -57,10 +56,10 @@ Create a file named `.env.local` in the project root (the same folder as `packag
 
 ```bash
 EXPO_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR-ANON-KEY
+EXPO_PUBLIC_SUPABASE_KEY=YOUR-ANON-KEY
 ```
 
-* Use `.env.local` rather than `.env`. It is already listed in `.gitignore`, so your keys will not be committed.
+* Use `.env.local`. It is already listed in `.gitignore`, so your keys will not be committed.
 * No quotes and no spaces around the `=`.
 * Expo only loads these when the server starts. If you change them later, restart with `npx expo start -c`.
 
